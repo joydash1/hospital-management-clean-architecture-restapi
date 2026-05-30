@@ -1,0 +1,44 @@
+﻿<aside class="db-sidebar">
+    <div class="db-logo">
+        <div class="db-logo-icon"><i class="ti ti-bolt"></i></div>
+        <div>
+            <div class="db-logo-name">AppName</div>
+            <div class="db-logo-sub">Admin Panel</div>
+        </div>
+    </div>
+    <nav class="db-nav">
+        <div class="db-nav-label">Main</div>
+        <NavLink class="db-nav-item" href="/" Match="NavLinkMatch.All">
+            <i class="ti ti-layout-dashboard"></i> Dashboard
+        </NavLink>
+        <NavLink class="db-nav-item" href="/users">
+            <i class="ti ti-users"></i> Users
+            <span class="db-nav-badge">24</span>
+        </NavLink>
+        <NavLink class="db-nav-item" href="/orders">
+            <i class="ti ti-shopping-cart"></i> Orders
+        </NavLink>
+        <NavLink class="db-nav-item" href="/reports">
+            <i class="ti ti-chart-bar"></i> Reports
+        </NavLink>
+    </nav>
+    <nav class="db-nav">
+        <div class="db-nav-label">Security</div>
+        <NavLink class="db-nav-item" href="Signup" Match="NavLinkMatch.All">
+            <i class="ti ti-user-plus"></i> Signup
+        </NavLink>
+        <NavLink class="db-nav-item" href="Login" Match="NavLinkMatch.All">
+            <i class="ti ti-user-plus"></i> Login
+        </NavLink>
+    </nav>
+    <div class="db-user">
+        <div class="db-avatar">Nir</div>
+        <div>
+            <div class="db-user-name">Nirjhor</div>
+            <div class="db-user-role">Administrator</div>
+        </div>
+    </div>
+</aside>
+@code {
+
+}

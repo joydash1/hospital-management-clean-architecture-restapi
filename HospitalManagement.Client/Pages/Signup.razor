@@ -1,0 +1,263 @@
+﻿@* @page "/Signup"
+@using HospitalManagement.Client.Services
+@using HospitalManagement.Client.Interfaces
+@using HospitalManagement.Shared.DTOs.AppUserDtos
+@layout AuthLayout
+@inject AlertService Alert
+@inject IAuthService AuthService
+@inject NavigationManager Nav
+
+<div class="auth-right">
+    <div class="auth-card auth-card--wide">
+
+        <div class="auth-card-title">Create your account</div>
+        <div class="auth-card-sub">Fill in your details to get started</div>
+
+        <!-- Google -->
+        <button class="btn-google" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="divider"><span>or fill in the form</span></div>
+
+        <!-- Error / Success messages -->
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="alert alert-error">
+                <i class="ti ti-alert-circle"></i> @_errorMessage
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(_successMessage))
+        {
+            <div class="alert alert-success">
+                <i class="ti ti-circle-check"></i> @_successMessage
+            </div>
+        }
+
+        <EditForm Model="_model" OnValidSubmit="HandleRegister">
+            <DataAnnotationsValidator />
+
+            <!-- Full name + Phone -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Full name</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-user input-prefix-icon"></i>
+                        <InputText class="form-input has-prefix"
+                                   placeholder="Nirjhor Das"
+                                   @bind-Value="_model.FullName" />
+                    </div>
+                    <ValidationMessage For="@(() => _model.FullName)" class="val-msg" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone number</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-phone input-prefix-icon"></i>
+                        <InputText class="form-input has-prefix"
+                                   placeholder="+880 1700 000000"
+                                   @bind-Value="_model.PhoneNumber" />
+                    </div>
+                    <ValidationMessage For="@(() => _model.PhoneNumber)" class="val-msg" />
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label class="form-label">Email address</label>
+                <div class="input-wrap">
+                    <i class="ti ti-mail input-prefix-icon"></i>
+                    <InputText class="form-input has-prefix"
+                               placeholder="you@example.com"
+                               @bind-Value="_model.Email" />
+                </div>
+                <ValidationMessage For="@(() => _model.Email)" class="val-msg" />
+            </div>
+
+            <!-- Gender + DOB -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <div class="select-wrap">
+                        <i class="ti ti-gender-bigender input-prefix-icon"></i>
+                        <InputSelect class="form-input select-input has-prefix"
+                                     @bind-Value="_model.Gender">
+                            <option value="">Select gender</option>
+                            <option value="@GenderType.Male">Male</option>
+                            <option value="@GenderType.Female">Female</option>
+                            <option value="@GenderType.Other">Other</option>
+                        </InputSelect>
+                        <i class="ti ti-chevron-down select-arrow"></i>
+                    </div>
+                    <ValidationMessage For="@(() => _model.Gender)" class="val-msg" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of birth</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-calendar input-prefix-icon"></i>
+                        <InputDate class="form-input has-prefix"
+                                   @bind-Value="_model.DateOfBirth" />
+                    </div>
+                    <ValidationMessage For="@(() => _model.DateOfBirth)" class="val-msg" />
+                </div>
+            </div>
+
+            <!-- Password + Confirm -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-lock input-prefix-icon"></i>
+                        <input class="form-input has-prefix has-suffix"
+                               type="@_passType"
+                               placeholder="Create password"
+                               @bind="_model.Password"
+                               @bind:event="oninput"
+                               @oninput="e => CheckStrength(e.Value?.ToString())" />
+                        <i class="ti @_passIcon input-suffix-icon"
+                           @onclick="TogglePass"></i>
+                    </div>
+                    <div class="strength-wrap">
+                        <div class="strength-bar">
+                            <div class="strength-fill"
+                                 style="width:@_strengthPct; background:@_strengthColor;">
+                            </div>
+                        </div>
+                        <span class="strength-label" style="color:@_strengthColor;">
+                            @_strengthLabel
+                        </span>
+                    </div>
+                    <ValidationMessage For="@(() => _model.Password)" class="val-msg" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm password</label>
+                    <div class="input-wrap">
+                        <i class="ti ti-lock input-prefix-icon"></i>
+                        <input class="form-input has-prefix has-suffix"
+                               type="@_confirmType"
+                               placeholder="Repeat password"
+                               @bind="_model.ConfirmPassword"
+                               @bind:event="oninput" />
+                        <i class="ti @_confirmIcon input-suffix-icon"
+                           @onclick="ToggleConfirm"></i>
+                    </div>
+                    <ValidationMessage For="@(() => _model.ConfirmPassword)" class="val-msg" />
+                </div>
+            </div>
+
+            <!-- Terms -->
+            <div class="check-row">
+                <input type="checkbox" id="terms" @bind="_termsAccepted" />
+                <label for="terms">
+                    I agree to the <a href="#">Terms of Service</a> and
+                    <a href="#">Privacy Policy</a>
+                </label>
+            </div>
+
+            <!-- Submit -->
+            <button class="btn-primary" type="submit" disabled="@(_isLoading || !_termsAccepted)">
+                @if (_isLoading)
+                {
+                    <i class="ti ti-loader-2 spin"></i>
+                    <span>Creating account...</span>
+                }
+                else
+                {
+                    <i class="ti ti-user-plus"></i>
+                    <span>Create account</span>
+                }
+            </button>
+
+        </EditForm>
+
+        <div class="auth-footer">
+            Already have an account? <a href="/login">Sign in</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly RegisterDto _model = new();
+
+    private bool _termsAccepted;
+    private bool _isLoading;
+    private string _errorMessage  = string.Empty;
+    private string _successMessage = string.Empty;
+
+    // password visibility
+    private string _passType    = "password";
+    private string _passIcon    = "ti-eye";
+    private string _confirmType = "password";
+    private string _confirmIcon = "ti-eye";
+
+    // strength
+    private string _strengthPct   = "0%";
+    private string _strengthColor = "";
+    private string _strengthLabel = "";
+
+    private void TogglePass()
+    {
+        _passType = _passType == "password" ? "text" : "password";
+        _passIcon = _passType == "password" ? "ti-eye" : "ti-eye-off";
+    }
+
+    private void ToggleConfirm()
+    {
+        _confirmType = _confirmType == "password" ? "text" : "password";
+        _confirmIcon = _confirmType == "password" ? "ti-eye" : "ti-eye-off";
+    }
+
+    private void CheckStrength(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) { _strengthPct = "0%"; _strengthLabel = ""; return; }
+
+        int score = 0;
+        if (value.Length >= 8)                      score++;
+        if (value.Any(char.IsUpper))                score++;
+        if (value.Any(char.IsDigit))                score++;
+        if (value.Any(c => !char.IsLetterOrDigit(c))) score++;
+
+        (_strengthPct, _strengthColor, _strengthLabel) = score switch
+        {
+            1 => ("25%", "#E24B4A", "Weak"),
+            2 => ("50%", "#FAC775", "Fair"),
+            3 => ("75%", "#378ADD", "Good"),
+            4 => ("100%", "#3B6D11", "Strong"),
+            _ => ("0%",  "",        "")
+        };
+    }
+
+    private async Task HandleRegister()
+{
+    _isLoading = true;
+    try
+    {
+        var result = await AuthService.RegisterAsync(_model);
+
+        if (result.IsSuccess)
+        {
+            await Alert.SuccessAsync("Account Created!", result.Message!);
+            await Task.Delay(2000);
+            Nav.NavigateTo("/login");
+        }
+        else
+        {
+            await Alert.ErrorAsync("Registration Failed", result.Message!);
+        }
+    }
+    catch (Exception ex)
+    {
+        await Alert.ErrorAsync("Something went wrong", "Please check your connection.");
+        Console.WriteLine(ex.Message);
+    }
+    finally
+    {
+        _isLoading = false;
+    }
+}
+} *@
