@@ -17,8 +17,11 @@
 This project follows Clean Architecture:
 
 /src
+ 
  ├── Hospital.API            → Presentation Layer (Controllers, Middlewares)
+
  ├── Hospital.Core          → Domain Layer (Entities, Interfaces, DTOs)
+ 
  ├── Hospital.Infrastructure → Data Access Layer (EF Core, Dapper, Services)
 
 
